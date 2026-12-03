@@ -7,11 +7,12 @@ gets solutions using Claude's code execution capabilities, and saves
 both visualizations and detailed markdown reports.
 """
 
-import os
-import json
 import datetime
+import json  # noqa: F401
+import os
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any, Dict, List
+
 from anthropic import Anthropic
 
 
@@ -28,9 +29,7 @@ class MathSolver:
         # Initialize client with code execution and files API
         self.client = Anthropic(
             api_key=api_key,
-            default_headers={
-                "anthropic-beta": "code-execution-2025-05-22,files-api-2025-04-14"
-            },
+            default_headers={"anthropic-beta": "code-execution-2025-05-22,files-api-2025-04-14"},
         )
 
         # Create output directories
@@ -42,7 +41,7 @@ class MathSolver:
         self.images_dir.mkdir(exist_ok=True)
         self.reports_dir.mkdir(exist_ok=True)
 
-        print(f"📁 Output directories created:")
+        print("📁 Output directories created:")
         print(f"   • Images: {self.images_dir}")
         print(f"   • Reports: {self.reports_dir}")
 
@@ -163,18 +162,12 @@ Execute Python code to solve this problem.""",
 
         for item in response.content:
             if item.type == "server_tool_use" and item.name == "code_execution":
-                if (
-                    hasattr(item, "input")
-                    and isinstance(item.input, dict)
-                    and "code" in item.input
-                ):
+                if hasattr(item, "input") and isinstance(item.input, dict) and "code" in item.input:
                     code_blocks.append(item.input["code"])
 
         return code_blocks
 
-    def generate_markdown_report(
-        self, result: Dict[str, Any], downloaded_files: List[str]
-    ) -> str:
+    def generate_markdown_report(self, result: Dict[str, Any], downloaded_files: List[str]) -> str:
         """Generate a comprehensive markdown report of the solution."""
         response = result["response"]
         question = result["question"]
@@ -291,10 +284,10 @@ Execute Python code to solve this problem.""",
                     downloaded_files = self.download_files(file_ids)
 
                 # Generate markdown report
-                print(f"📝 Generating report...")
+                print("📝 Generating report...")
                 report_path = self.generate_markdown_report(result, downloaded_files)
 
-                print(f"\n✅ Solution complete!")
+                print("\n✅ Solution complete!")
                 print(f"📄 Report saved: {report_path}")
                 if downloaded_files:
                     print(f"🖼️  Visualizations: {len(downloaded_files)} file(s) saved")
