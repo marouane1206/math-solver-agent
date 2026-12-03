@@ -8,7 +8,7 @@ both visualizations and detailed markdown reports.
 """
 
 import datetime
-import json
+import json  # noqa: F401
 import os
 from pathlib import Path
 from typing import Any, Dict, List
